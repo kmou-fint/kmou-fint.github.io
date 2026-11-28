@@ -185,7 +185,8 @@ section{scroll-margin-top:72px}
 .joint li{border-left:3px solid var(--magenta);padding:2px 0 2px 16px}
 .joint li .ko{font-size:14px;margin-top:4px}
 .joint-video{margin-top:36px}
-.joint-video video{display:block;width:100%;height:auto;aspect-ratio:1800/1000;background:var(--tint);border:1px solid var(--ink)}
+.joint-video + .joint-video{margin-top:48px}
+.joint-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--tint);border:1px solid var(--ink)}
 .joint-video figcaption{margin-top:12px;font-size:15px;max-width:72ch}
 .joint-video figcaption b{font-family:var(--serif);font-weight:500;font-size:19px}
 .joint-video figcaption p{margin-top:6px;color:var(--ink2)}
@@ -584,15 +585,29 @@ const JOINT = {
     { en:"Path-following and course-keeping control that carries out the avoidance manoeuvre in waves and current", ko:"파랑·조류 조건에서 피항 조종을 수행하는 경로추종·침로유지 제어" },
     { en:"Cooperative collision avoidance for MASS in narrow waterways", ko:"협수로에서의 자율운항선박 협력 충돌회피" }
   ],
-  /* 공동 연구 영상 — video 폴더에 mp4(H.264)를 올리고 경로를 적습니다. 영상을 빼려면 src를 "" 로 비우세요. */
-  video: {
+  /* 공동 연구 영상 — 위에서부터 순서대로 표시됩니다.
+     video 폴더에 mp4(H.264)를 올리고 경로를 적습니다. 영상 하나를 빼려면 그 항목의 src를 "" 로 비우세요.
+     width/height는 영상의 가로·세로 픽셀 크기(화면 비율 계산용), maxWidth는 화면에 보일 최대 너비(px, 생략하면 전체 폭)입니다. */
+  videos: [
+  {
+    src: "video/parametric_roll.mp4",
+    poster: "img/parametric_roll_poster.jpg",
+    width: 1106, height: 1160,
+    title: "Parametric roll in head seas",
+    titleKo: "선수파 중 DTC 컨테이너선의 파라메트릭 롤",
+    caption: "CFD simulation reproduced the onset of parametric roll in the Duisburg Test Case (DTC) benchmark container ship in head seas at a wavelength-to-ship-length ratio (λ/L) of 0.95. The roll amplitude grew without direct roll excitation, and the maximum roll angle exceeded 27°.",
+    captionKo: "파장–선장비(λ/L)가 0.95인 선수파 조건에서 대형 컨테이너선 벤치마크 선형(DTC 선형)의 파라메트릭 롤을 CFD 시뮬레이션으로 재현하였습니다. 직접적인 횡동요 가진 없이 횡동요 진폭이 성장하여 최대 횡동요각이 27°를 초과한 것을 확인하였습니다."
+  },
+  {
     src: "video/scenario.mp4",
+    width: 1800, height: 1000,
     poster: "img/scenario_poster.jpg",
     title: "Automatic scenario generation",
     titleKo: "충돌회피 조우 시나리오 자동 생성",
     caption: "Three generated encounters (5, 6 and 4 target ships) in which the own ship keeps to starboard within a ±2L route corridor. Manoeuvres are simulated with the MMG model of KVLCC2 (1:128 scale) and checked with CDC and ellipse verification; all three end with no contact.",
     captionKo: "상대선 5척·6척·4척이 등장하는 조우 상황 3건을 자동으로 만들고, 자선이 ±2L 항로 폭 안에서 우현 변침으로 피항하는 과정을 MMG 조종운동 모델(KVLCC2, 1:128)로 모의한 뒤 CDC와 타원 검증으로 확인했습니다. 세 경우 모두 접촉 없이 통과합니다."
   }
+  ]
 };
 
 const PROJECTS = [
@@ -858,23 +873,28 @@ $("#areas").innerHTML = `<span class="cl" aria-hidden="true" title="Centre line"
 $("#joint").innerHTML = `<div><h3>Where the two meet</h3><span class="ko">${esc(JOINT.ko)}</span></div>
   <div class="body"><p>${esc(JOINT.summary)}</p>${ko(JOINT.summaryKo)}
   <ul>${JOINT.items.map(it => `<li>${esc(it.en)}${ko(it.ko)}</li>`).join("")}</ul>
-  ${JOINT.video && JOINT.video.src ? `<figure class="joint-video">
-    <video src="${esc(JOINT.video.src)}" poster="${esc(JOINT.video.poster || "")}" muted loop playsinline controls preload="metadata"
-      aria-label="${esc(JOINT.video.title)}"></video>
-    <figcaption><b>${esc(JOINT.video.title)}</b>${blank(JOINT.video.titleKo) ? "" : ` <span class="small">${esc(JOINT.video.titleKo)}</span>`}
-      <p>${esc(JOINT.video.caption)}</p>${ko(JOINT.video.captionKo)}</figcaption>
-  </figure>` : ""}</div>`;
+  ${(JOINT.videos || (JOINT.video ? [JOINT.video] : [])).filter(jv => jv && !blank(jv.src)).map(jv => {
+    const ar = jv.width && jv.height ? `aspect-ratio:${+jv.width}/${+jv.height};` : "";
+    const mw = jv.maxWidth ? `max-width:${+jv.maxWidth}px;` : "";
+    return `<figure class="joint-video"${mw ? ` style="${mw}"` : ""}>
+    <video src="${esc(jv.src)}" poster="${esc(jv.poster || "")}" muted loop playsinline controls preload="metadata"
+      ${ar ? `style="${ar}"` : ""} aria-label="${esc(jv.title)}"></video>
+    <figcaption><b>${esc(jv.title)}</b>${blank(jv.titleKo) ? "" : ` <span class="small">${esc(jv.titleKo)}</span>`}
+      <p>${esc(jv.caption)}</p>${ko(jv.captionKo)}</figcaption>
+  </figure>`;
+  }).join("")}</div>`;
 /* 영상: 화면에 보일 때만 소리 없이 재생하고, 벗어나면 멈춥니다 (움직임 줄이기 설정이면 자동 재생하지 않음) */
 (function jointVideo(){
-  const v = document.querySelector(".joint-video video");
-  if (!v || matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  let userPaused = false;
-  v.addEventListener("pause", () => { if (v.dataset.auto !== "1") userPaused = true; v.dataset.auto = ""; });
-  v.addEventListener("play", () => { userPaused = false; });
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting && !userPaused) v.play().catch(() => {});
-    else if (!e.isIntersecting && !v.paused){ v.dataset.auto = "1"; v.pause(); }
-  }, { threshold: 0.35 }).observe(v);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  document.querySelectorAll(".joint-video video").forEach(v => {
+    let userPaused = false;
+    v.addEventListener("pause", () => { if (v.dataset.auto !== "1") userPaused = true; v.dataset.auto = ""; });
+    v.addEventListener("play", () => { userPaused = false; });
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !userPaused) v.play().catch(() => {});
+      else if (!e.isIntersecting && !v.paused){ v.dataset.auto = "1"; v.pause(); }
+    }, { threshold: 0.35 }).observe(v);
+  });
 })();
 $("#projects").innerHTML = realProjects.length ? `<h3>Projects <span class="ko" style="display:inline;margin-left:8px">수행 과제</span></h3>
   <div class="table-scroll"><table><thead><tr><th>Project</th><th>Funding</th><th>Period</th></tr></thead><tbody>${
