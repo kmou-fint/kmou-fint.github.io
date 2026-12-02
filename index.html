@@ -662,12 +662,7 @@ const MEMBERS = [
       ["2014.07–2015.11","Deck officer, H-Line Shipping (LNGC)"],
       ["2009.03–2014.06","Deck officer, Hanjin Shipping (container, bulk, LNGC)"]
     ],
-    tags:["Collision avoidance","MASS","AI","Cognitive science"] },
-  { group:"ms", ko:"김송현", name:"SongHyun Kim", degree:"", position:"VTSO/Korea Coast Guard Region-East", office:"", interest:"충돌 회피, AI", email:"woodykim89@g.kmou.ac.kr", photo:"img/Profile_Master Kim, Song Hyun.jpg" },
-  { group:"ms", ko:"김종윤", name:"JongYoon Kim", degree:"", position:"", office:"", interest:"CFD, Ship Stability, Manoeuvring", email:"yoon716@g.kmou.ac.kr", photo:"" },
-  { group:"ms", ko:"이형훈", name:"HyungHun Lee", degree:"", position:"VTSO/Korea Coast Guard Region-South", office:"", interest:"충돌회피, AI, VTS", email:"lhhlsb@g.kmou.ac.kr", photo:"img/Profile_Master Lee, Hyung Hun.jpg" },
-  { group:"ms", ko:"황주원", name:"JuWon Hwang", degree:"", position:"Superintendent/KIMFT", office:"", interest:"CFD, Ship handling", email:"hjw2188@g.kmou.ac.kr", photo:"img/Profile_Master Hwang, Ju Won.jpg" },
-  { group:"ms", ko:"", name:"I MADE VIBRA DANANJAYA", degree:"", position:"", office:"", interest:"MASS, CFD, Safety navigation", email:"mvd20266199@g.kmou.ac.kr", photo:"img/Profile_Master Dananjaya, I Made Vibra.jpg" }
+    tags:["Collision avoidance","MASS","AI","Cognitive science"] }
 ];
 
 /* 논문·특허 목록
@@ -909,8 +904,9 @@ const portrait = m => `<div class="portrait">${m.photo ? `<img src="${esc(m.phot
 const students = MEMBERS.filter(m => m.group !== "pi");
 const nRes = students.filter(m => m.group === "researcher" || m.group === "postdoc").length;
 const nGrad = students.filter(m => m.group === "phd" || m.group === "ms").length;
-$("#people-intro").innerHTML = `Two advisors${nRes ? `, ${nRes} researcher${nRes === 1 ? "" : "s"}` : ""} and ${nGrad} graduate student${nGrad === 1 ? "" : "s"}.` +
-  `<span class="ko">지도교수 ${pis.length}명${nRes ? `, 연구원 ${nRes}명` : ""}, 대학원생 ${nGrad}명</span>`;
+const enParts = [`${nRes} researcher${nRes === 1 ? "" : "s"}`, `${nGrad} graduate student${nGrad === 1 ? "" : "s"}`].filter((t, i) => [nRes, nGrad][i]);
+$("#people-intro").innerHTML = (enParts.length ? `Two advisors, ${enParts.join(" and ")}.` : `Two advisors.`) +
+  `<span class="ko">지도교수 ${pis.length}명${nRes ? `, 연구원 ${nRes}명` : ""}${nGrad ? `, 대학원생 ${nGrad}명` : ""}</span>`;
 $("#advisors").innerHTML = pis.map(m => `<article class="adv">
   ${portrait(m)}
   <div>
